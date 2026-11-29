@@ -19,7 +19,14 @@ CELL:   Milestone 1 version: built with make and run on
         cell01-cse.eng.unt.edu. Sample data loaded 7/6/10/7 accepted, F004
         search found, BFS from Library 6 of 7, testdata/collision reported
         "entries 4, collisions 2" with the duplicate F014 rejected.
-        Final version: PENDING
+        Final version: built with make and run on
+        cell01-cse.eng.unt.edu. Sample data loaded 7/6/10/7 accepted
+        (collisions 0). Shortest path Library -> Student Union -> Gym
+        (2 connections), category report matched Example 8 (Classroom
+        3 / 30.0%, total 10 / 100.0%), connectivity report 7 buildings,
+        6 connections, highest degree Student Union (3), isolated
+        Observatory, 2 components, department statistics 7 total,
+        4 leaves, height 2, max children 2.
 
 Format: Test # | Description | Input | Expected | Actual | Result
 
