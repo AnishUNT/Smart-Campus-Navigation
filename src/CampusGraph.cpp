@@ -234,3 +234,137 @@ void CampusGraph::displayReachable(const std::string& startName) const {
     std::cout << "Reachable: " << order.size() << " of " << getBuildingCount()
               << " buildings" << std::endl;
 }
+
+// BFS that remembers each building's parent (the building it was reached
+// from). Walking parents back from the destination rebuilds the path.
+std::vector<int> CampusGraph::shortestPath(int start, int destination) const {
+    std::vector<int> path;
+    int count = getBuildingCount();
+    if (start < 0 || start >= count || destination < 0 || destination >= count) {
+        return path;
+    }
+    std::vector<bool> visited(count, false);
+    std::vector<int> parent(count, -1);
+    std::queue<int> pending;
+
+    visited[start] = true;
+    pending.push(start);
+    while (!pending.empty() && !visited[destination]) {
+        int current = pending.front();
+        pending.pop();
+        for (int i = 0; i < (int)adjacency[current].size(); i++) {
+            int next = adjacency[current][i];
+            if (!visited[next]) {
+                visited[next] = true;      // marked when enqueued
+                parent[next] = current;
+                pending.push(next);
+            }
+        }
+    }
+    if (!visited[destination]) {
+        return path;                       // no route
+    }
+
+    // Rebuild backwards (destination -> start), then reverse.
+    for (int at = destination; at != -1; at = parent[at]) {
+        path.push_back(at);
+    }
+    for (int i = 0, j = (int)path.size() - 1; i < j; i++, j--) {
+        int temp = path[i];
+        path[i] = path[j];
+        path[j] = temp;
+    }
+    return path;
+}
+
+// Reports unknown names, no path, or the path and its length.
+void CampusGraph::displayShortestPath(const std::string& startName, const std::string& destName) const {
+    int start = findBuilding(startName);
+    int destination = findBuilding(destName);
+    if (start < 0 || destination < 0) {
+        if (start < 0) {
+            std::cout << "Error: unknown start building '" << StringUtils::trim(startName)
+                      << "'." << std::endl;
+        }
+        if (destination < 0) {
+            std::cout << "Error: unknown destination building '" << StringUtils::trim(destName)
+                      << "'." << std::endl;
+        }
+        return;
+    }
+    std::vector<int> path = shortestPath(start, destination);
+    if (path.empty()) {
+        std::cout << "No path exists from " << buildingNames[start] << " to "
+                  << buildingNames[destination] << "." << std::endl;
+        return;
+    }
+    std::cout << "Shortest path from " << buildingNames[start] << " to "
+              << buildingNames[destination] << ":" << std::endl;
+    for (int i = 0; i < (int)path.size(); i++) {
+        std::cout << "  " << buildingNames[path[i]] << std::endl;
+    }
+    std::cout << "Number of connections: " << (path.size() - 1) << std::endl;
+}
+
+// Every building not yet visited starts a new component; BFS from it
+// marks the whole component. The number of BFS starts is the answer.
+int CampusGraph::countComponents() const {
+    int count = getBuildingCount();
+    std::vector<bool> visited(count, false);
+    int components = 0;
+    for (int i = 0; i < count; i++) {
+        if (!visited[i]) {
+            components++;
+            std::vector<BfsVisit> reached = bfs(i);
+            for (int j = 0; j < (int)reached.size(); j++) {
+                visited[reached[j].building] = true;
+            }
+        }
+    }
+    return components;
+}
+
+// Builds the connectivity report from the shared adjacency list.
+void CampusGraph::displayConnectivityReport() const {
+    std::cout << "Graph Connectivity Report" << std::endl;
+    std::cout << "Total buildings: " << getBuildingCount() << std::endl;
+    std::cout << "Total connections: " << getConnectionCount() << std::endl;
+    if (buildingNames.empty()) {
+        std::cout << "No buildings are loaded." << std::endl;
+        std::cout << "Connected components: 0" << std::endl;
+        return;
+    }
+
+    // Highest degree, listing every building tied for it.
+    int maxDegree = 0;
+    for (int i = 0; i < getBuildingCount(); i++) {
+        if (getDegree(i) > maxDegree) {
+            maxDegree = getDegree(i);
+        }
+    }
+    std::cout << "Highest degree (" << maxDegree << "): ";
+    bool first = true;
+    for (int i = 0; i < getBuildingCount(); i++) {
+        if (getDegree(i) == maxDegree) {
+            std::cout << (first ? "" : ", ") << buildingNames[i];
+            first = false;
+        }
+    }
+    std::cout << std::endl;
+
+    // Isolated buildings (degree 0), or None.
+    std::cout << "Isolated buildings: ";
+    first = true;
+    for (int i = 0; i < getBuildingCount(); i++) {
+        if (getDegree(i) == 0) {
+            std::cout << (first ? "" : ", ") << buildingNames[i];
+            first = false;
+        }
+    }
+    if (first) {
+        std::cout << "None";
+    }
+    std::cout << std::endl;
+
+    std::cout << "Connected components: " << countComponents() << std::endl;
+}

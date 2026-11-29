@@ -2,7 +2,8 @@
 // Purpose: Undirected, unweighted campus graph stored as an adjacency list.
 //          Buildings are vertices (kept in buildings.txt order); walkways are
 //          edges (neighbors kept in connection insertion order). Provides
-//          display, counts/degrees, and BFS reachability.
+//          display, counts/degrees, BFS reachability, BFS shortest path,
+//          and the connectivity report.
 // Author:  Anish Sandaka
 
 #ifndef CAMPUS_GRAPH_H
@@ -66,6 +67,23 @@ public:
     // Prompts are handled in main; this prints BFS results for a typed name
     // (BFS-1 to BFS-3).
     void displayReachable(const std::string& startName) const;
+
+    // Uses BFS to find a path with the fewest connections from start to
+    // destination. Returns the building indices from start to destination,
+    // or an empty vector if there is no path. For equally short routes,
+    // neighbor insertion order decides which path is found.
+    std::vector<int> shortestPath(int start, int destination) const;
+
+    // Looks up both names and prints the shortest path one building per
+    // line with the number of connections (BFS-4, BFS-5).
+    void displayShortestPath(const std::string& startName, const std::string& destName) const;
+
+    // Counts connected components with repeated BFS.
+    int countComponents() const;
+
+    // Prints totals, every building tied for highest degree, isolated
+    // buildings, and the number of connected components (RPT-2).
+    void displayConnectivityReport() const;
 
 private:
     // Validates and adds one connection record from connections.txt.

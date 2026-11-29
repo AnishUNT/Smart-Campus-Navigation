@@ -1,0 +1,7 @@
+# Hub -> Gate has two shortest routes (via North or via South).
+# North is Hub's first neighbor, so Hub -> Gate must go through North.
+# South is Gate's first neighbor, so Gate -> Hub must go through South.
+Hub|North
+Gate|South
+Hub|South
+North|Gate

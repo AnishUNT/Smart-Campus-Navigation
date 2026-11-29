@@ -1,0 +1,6 @@
+# Two equally short routes from Hub to Gate (via North or via South)
+Hub
+North
+South
+Gate
+Shed
