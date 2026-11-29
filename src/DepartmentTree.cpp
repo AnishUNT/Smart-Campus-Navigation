@@ -6,6 +6,7 @@
 #include "StringUtils.h"
 
 #include <iostream>
+#include <queue>
 
 // Empty tree.
 DepartmentTree::DepartmentTree() : root(nullptr), nodeCount(0) {}
@@ -201,4 +202,129 @@ void DepartmentTree::preorderHelper(const DepartmentNode* node,
     for (std::size_t i = 0; i < node->children.size(); ++i) {
         preorderHelper(node->children[i], out);
     }
+}
+
+// Postorder sequence, one department per line, no indentation.
+void DepartmentTree::displayPostorder() const {
+    if (isEmpty()) {
+        std::cout << "No departments are loaded; the department tree is empty." << std::endl;
+        return;
+    }
+    std::vector<const DepartmentNode*> nodes = postorder();
+    std::cout << "Postorder traversal:" << std::endl;
+    for (int i = 0; i < (int)nodes.size(); i++) {
+        std::cout << nodes[i]->name << std::endl;
+    }
+}
+
+// Level-order sequence, one department per line, no indentation.
+void DepartmentTree::displayLevelOrder() const {
+    if (isEmpty()) {
+        std::cout << "No departments are loaded; the department tree is empty." << std::endl;
+        return;
+    }
+    std::vector<const DepartmentNode*> nodes = levelOrder();
+    std::cout << "Level-order traversal:" << std::endl;
+    for (int i = 0; i < (int)nodes.size(); i++) {
+        std::cout << nodes[i]->name << std::endl;
+    }
+}
+
+// Prints the statistics; height is N/A for an empty tree.
+void DepartmentTree::displayStatistics() const {
+    if (isEmpty()) {
+        std::cout << "No departments are loaded." << std::endl;
+        std::cout << "Total departments: 0" << std::endl;
+        std::cout << "Leaf departments: 0" << std::endl;
+        std::cout << "Tree height: N/A" << std::endl;
+        std::cout << "Maximum direct children: 0" << std::endl;
+        return;
+    }
+    std::cout << "Total departments: " << size() << std::endl;
+    std::cout << "Leaf departments: " << countLeaves() << std::endl;
+    std::cout << "Tree height: " << height() << std::endl;
+    std::cout << "Maximum direct children: " << maxChildren() << std::endl;
+}
+
+// Collects nodes: each child subtree in insertion order, then the node.
+std::vector<const DepartmentNode*> DepartmentTree::postorder() const {
+    std::vector<const DepartmentNode*> out;
+    postorderHelper(root, out);
+    return out;
+}
+
+// Recursive postorder step.
+void DepartmentTree::postorderHelper(const DepartmentNode* node,
+                                     std::vector<const DepartmentNode*>& out) const {
+    if (node == nullptr) {
+        return;
+    }
+    for (int i = 0; i < (int)node->children.size(); i++) {
+        postorderHelper(node->children[i], out);
+    }
+    out.push_back(node);
+}
+
+// Breadth-first: take a node from the queue, record it, then add its
+// children to the back of the queue in insertion order.
+std::vector<const DepartmentNode*> DepartmentTree::levelOrder() const {
+    std::vector<const DepartmentNode*> out;
+    if (root == nullptr) {
+        return out;
+    }
+    std::queue<const DepartmentNode*> pending;
+    pending.push(root);
+    while (!pending.empty()) {
+        const DepartmentNode* current = pending.front();
+        pending.pop();
+        out.push_back(current);
+        for (int i = 0; i < (int)current->children.size(); i++) {
+            pending.push(current->children[i]);
+        }
+    }
+    return out;
+}
+
+// A leaf has no children (a root-only tree has one leaf).
+int DepartmentTree::countLeaves() const {
+    std::vector<const DepartmentNode*> nodes = preorder();
+    int leaves = 0;
+    for (int i = 0; i < (int)nodes.size(); i++) {
+        if (nodes[i]->children.empty()) {
+            leaves++;
+        }
+    }
+    return leaves;
+}
+
+// Height = maximum depth (root-only tree has height 0).
+int DepartmentTree::height() const {
+    return heightHelper(root);
+}
+
+// Height of a subtree: -1 for no node, otherwise 1 + tallest child.
+int DepartmentTree::heightHelper(const DepartmentNode* node) const {
+    if (node == nullptr) {
+        return -1;
+    }
+    int tallest = -1;
+    for (int i = 0; i < (int)node->children.size(); i++) {
+        int childHeight = heightHelper(node->children[i]);
+        if (childHeight > tallest) {
+            tallest = childHeight;
+        }
+    }
+    return tallest + 1;
+}
+
+// Largest number of direct children of any department.
+int DepartmentTree::maxChildren() const {
+    std::vector<const DepartmentNode*> nodes = preorder();
+    int most = 0;
+    for (int i = 0; i < (int)nodes.size(); i++) {
+        if ((int)nodes[i]->children.size() > most) {
+            most = (int)nodes[i]->children.size();
+        }
+    }
+    return most;
 }

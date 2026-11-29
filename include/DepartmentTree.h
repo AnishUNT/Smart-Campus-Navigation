@@ -2,7 +2,8 @@
 // Purpose: General tree for the academic department hierarchy. Each node may
 //          have any number of children (stored in insertion order). Supports
 //          loading departments.txt, adding departments, searching, the
-//          indented hierarchy display, and preorder traversal.
+//          indented hierarchy display, preorder, postorder, and level-order
+//          traversals, and tree statistics.
 // Author:  Anish Sandaka
 
 #ifndef DEPARTMENT_TREE_H
@@ -70,6 +71,27 @@ public:
     // Returns all nodes in preorder (root, then each child subtree in order).
     std::vector<const DepartmentNode*> preorder() const;
 
+    // Prints the postorder sequence: children (in order) before the parent.
+    void displayPostorder() const;
+
+    // Prints the level-order sequence (breadth-first, uses a queue).
+    void displayLevelOrder() const;
+
+    // Prints total departments, leaf count, height, and the largest number
+    // of direct children any department has (TREE-8).
+    void displayStatistics() const;
+
+    // Returns all nodes in postorder.
+    std::vector<const DepartmentNode*> postorder() const;
+
+    // Returns all nodes in level order (root, then depth 1, then depth 2...).
+    std::vector<const DepartmentNode*> levelOrder() const;
+
+    // Statistics helpers.
+    int countLeaves() const;
+    int height() const;          // -1 for an empty tree
+    int maxChildren() const;
+
 private:
     DepartmentNode* root;
     int nodeCount;
@@ -79,6 +101,8 @@ private:
 
     // Recursive helpers.
     void preorderHelper(const DepartmentNode* node, std::vector<const DepartmentNode*>& out) const;
+    void postorderHelper(const DepartmentNode* node, std::vector<const DepartmentNode*>& out) const;
+    int heightHelper(const DepartmentNode* node) const;
     DepartmentNode* findHelper(DepartmentNode* node, const std::string& name) const;
     void destroy(DepartmentNode* node);
 };
