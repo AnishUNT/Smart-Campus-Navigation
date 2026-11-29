@@ -1,0 +1,6 @@
+# Categories differ only by capitalization; first spelling "Study Room" is kept
+F001|Room A|Library|Study Room
+F002|Room B|Library|study room
+F003|Room C|Library|STUDY ROOM
+F004|Lab 1|Library|Computer Lab
+F005|Room A|Library|Group Space

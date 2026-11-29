@@ -1,6 +1,7 @@
 // FacilityDatabase.h
 // Purpose: Holds all accepted facilities in file order (for display) and the
-//          custom ID hash table (for lookup). Loads facilities.txt.
+//          custom ID hash table (for lookup). Loads facilities.txt and
+//          provides ID, name, and category search and the category report.
 // Author:  Anish Sandaka
 
 #ifndef FACILITY_DATABASE_H
@@ -30,6 +31,19 @@ public:
     // Searches by ID using the hash table and prints one of three outcomes:
     // invalid format, not found, or found (FAC-3).
     void searchById(const std::string& rawInput) const;
+
+    // Searches by complete name ignoring case and outer whitespace (FAC-4).
+    // Prints exact matches in file order with a count, then any facilities
+    // whose name contains the text (partial matches) with their own count.
+    void searchByName(const std::string& rawInput) const;
+
+    // Searches by complete category ignoring case and outer whitespace
+    // (FAC-5). Prints matching facilities in file order and the count.
+    void searchByCategory(const std::string& rawInput) const;
+
+    // Prints each distinct category (grouped ignoring case, first accepted
+    // spelling kept) with its count and percentage, then the total (RPT-1).
+    void displayCategoryReport() const;
 
     // Returns "(hash capacity C, entries N, collisions K)" for the summary.
     std::string diagnosticText() const;
