@@ -40,15 +40,21 @@ Shared infrastructure
 
 Individual reflection - Anish Sandaka
 -------------------------------------
-I built every module myself: the facility records and separate-chaining
-hash table, the adjacency-list campus graph with BFS reachability and
-shortest path, the department general tree with its three traversals and
-statistics, and the two reports. Since I worked alone, I reviewed my own
-modules against the spec's error-handling table and rubric before each
-submission (see code_review.txt). One bug I found was in my own test data:
-the comment in testdata/path_tie/connections.txt said Hub -> Gate would go
-through North, but the connection order actually made South Hub's first
-neighbor, so the tie-breaking test was not testing what it claimed. I
-reordered the connections so Hub -> Gate goes through North and Gate -> Hub
-goes through South, which shows the tie is decided by each start building's
-neighbor order.
+I did this project by myself, so I wrote every part of it. That includes
+the hash table for the facilities, the campus graph with BFS, the
+department tree, and the two reports. The hardest part for me was the
+shortest path, because I had to keep track of where each building was
+reached from and then walk backwards to get the path.
+
+Since I did not have teammates to check my work, I went through my own
+code using the error handling table and the rubric before I turned it in.
+I wrote down what I checked in code_review.txt.
+
+One mistake I found was in my own test data, not my code. In
+testdata/path_tie/connections.txt, my comment said the path from Hub to
+Gate would go through North. When I ran it, it went through South
+instead. The reason was that I listed Hub|South first, so South was Hub's
+first neighbor and BFS reached it first. I fixed it by changing the order
+of the lines. Now Hub to Gate goes through North and Gate to Hub goes
+through South. This taught me that when two paths are the same length,
+the order of the connections in the file decides which one BFS picks.
