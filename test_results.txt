@@ -1,22 +1,32 @@
-TEST RESULTS - Milestone 1
-==========================
-Build: g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o campus
-       (compiles with no warnings)
+TEST RESULTS - Final Submission
+===============================
+Build:  g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o campus
+        (compiles with no warnings)
 Tests were run by piping menu input, e.g. printf '2\nf004\n0\n' | ./campus
-Memory: an AddressSanitizer/UBSan build (-fsanitize=address,undefined) ran
-        with data/, testdata/validation, testdata/empty_tree, and a missing
-        directory, adding departments and exiting: no errors or leaks reported.
-CELL:   Built with make and run on cell01-cse.eng.unt.edu (UNT CSE CELL).
-        Sample data loaded 7/6/10/7 accepted, F004 search found, BFS from
-        Library matched T21 (6 of 7), and testdata/collision reported
-        "entries 4, collisions 2" with the duplicate F014 rejected (T17, T18).
+Menu option numbers below are the Final menu numbers (Section 6.9).
+
+Memory: - AddressSanitizer/UBSan build (-fsanitize=address,undefined): every
+          menu option (1-17, invalid input, adding departments) was run on
+          data/ and every testdata/ directory plus a missing directory.
+          No memory errors reported; every run exited with status 0.
+        - macOS "leaks --atExit": data/, testdata/empty_tree,
+          testdata/validation, missing directory after adding departments
+          and running every traversal/report: "0 leaks for 0 total leaked
+          bytes" in every run.
+        - Valgrind on CELL: PENDING
+
+CELL:   Milestone 1 version: built with make and run on
+        cell01-cse.eng.unt.edu. Sample data loaded 7/6/10/7 accepted, F004
+        search found, BFS from Library 6 of 7, testdata/collision reported
+        "entries 4, collisions 2" with the duplicate F014 rejected.
+        Final version: PENDING
 
 Format: Test # | Description | Input | Expected | Actual | Result
 
 ---------------------------------------------------------------------------
 10.1 FILE LOADING
 ---------------------------------------------------------------------------
-T1 | Load sample data (valid records, comment lines)
+T1 | [M1] Load sample data (valid records, comment lines)
    Input:    ./campus
    Expected: buildings 7/0, connections 6/0, facilities 10/0, departments 7/0
    Actual:   buildings.txt: 7 accepted, 0 rejected
@@ -25,7 +35,7 @@ T1 | Load sample data (valid records, comment lines)
              departments.txt: 7 accepted, 0 rejected
    Result:   PASS
 
-T2 | Blank lines, comment lines, too few / too many fields
+T2 | [M1] Blank lines, comment lines, too few / too many fields
    Input:    ./campus testdata/validation
    Expected: blank line and # lines ignored; wrong field counts rejected
              with file, line, reason
@@ -37,51 +47,51 @@ T2 | Blank lines, comment lines, too few / too many fields
              (blank line 2 and comment line 1 of buildings.txt produced no warning)
    Result:   PASS
 
-T3 | Missing files
+T3 | [M1] Missing files
    Input:    ./campus testdata/missing_files   (only buildings.txt exists)
    Expected: error naming each missing file, treated as empty, no crash,
              menu still works
    Actual:   Error: could not open connections.txt (testdata/missing_files/connections.txt); treating it as empty.
              connections.txt: 0 accepted, 0 rejected
              (same for facilities.txt and departments.txt); option 1 printed
-             "No facilities are loaded. Total facilities: 0"; option 8 printed
-             the empty-tree message
+             "No facilities are loaded. Total facilities: 0"; option 11
+             printed the empty-tree message
    Result:   PASS
 
-T4 | Missing data directory (all four files missing)
+T4 | [M1] Missing data directory (all four files missing)
    Input:    ./campus testdata/nope
    Expected: four errors, four 0/0 summaries, menu shown, exit cleanly
    Actual:   as expected
    Result:   PASS
 
-T5 | Duplicate building differing only by capitalization
+T5 | [M1] Duplicate building differing only by capitalization
    Input:    testdata/validation/buildings.txt line 5 "library"
    Expected: rejected, first spelling "Library" kept
    Actual:   Warning: buildings.txt line 5: duplicate building 'library' (matches existing 'Library')
              buildings.txt: 4 accepted, 2 rejected
    Result:   PASS
 
-T6 | Duplicate facility ID differing only by capitalization
+T6 | [M1] Duplicate facility ID differing only by capitalization
    Input:    testdata/validation/facilities.txt line 3 "f001|Copy of Reading Room|..."
    Expected: rejected, original F001 Main Reading Room kept
    Actual:   Warning: facilities.txt line 3: duplicate facility ID F001 (first record kept)
              option 1 shows "F001 | Main Reading Room | Library | Library"
    Result:   PASS
 
-T7 | Unknown building in connections
+T7 | [M1] Unknown building in connections
    Input:    "Library|Atlantis", "Moon Base|Gym"
    Expected: rejected, unknown building identified
    Actual:   Warning: connections.txt line 5: unknown building 'Atlantis'
              Warning: connections.txt line 6: unknown buildings 'Moon Base' and 'Gym'
    Result:   PASS
 
-T8 | Unknown building in facilities
+T8 | [M1] Unknown building in facilities
    Input:    "F002|Lab|Atlantis|Computer Lab"
    Expected: rejected, unknown building identified
    Actual:   Warning: facilities.txt line 4: unknown building 'Atlantis' for facility F002
    Result:   PASS
 
-T9 | Duplicate and reversed connections
+T9 | [M1] Duplicate and reversed connections
    Input:    "Library|Student Union", then "Student Union|Library" and
              "library|student union"
    Expected: first accepted, later two rejected; edge counted once
@@ -90,61 +100,101 @@ T9 | Duplicate and reversed connections
              Graph: "Library: Student Union, Room #5 Hall" / "Student Union: Library"
    Result:   PASS
 
-T10 | Unknown department parent
+T10 | [M1] Unknown department parent
    Input:    "Physics|College of Art"
    Expected: rejected, unknown parent identified
    Actual:   Warning: departments.txt line 4: unknown parent department 'College of Art'
    Result:   PASS
 
-T11 | (extra) Self-connection, second root, duplicate department ignoring case
-   Input:    "Science Building|science building", "Second Root|NONE",
-             "college of science|University"
-   Expected: all rejected
-   Actual:   Warning: connections.txt line 9: self-connection 'Science Building' is not allowed
-             Warning: departments.txt line 5: department 'Second Root' has parent NONE but a root ('University') already exists
-             Warning: departments.txt line 6: duplicate department 'college of science' (already exists as 'College of Science')
+T11 | [Final] Empty files
+   Input:    ./campus testdata/empty_files (all four files exist, 0 bytes);
+             options 1, 5, 6, 11, 15, 16, 17
+   Expected: all summaries 0/0, no warnings, clear empty messages, no crash
+   Actual:   buildings.txt: 0 accepted, 0 rejected (same for all four files)
+             "No facilities are loaded. Total facilities: 0"
+             "No buildings are loaded; the campus graph is empty."
+             "No departments are loaded; the department tree is empty."
+             statistics: total 0, leaves 0, height N/A
+             category report: "No facilities are available. Total: 0"
+             connectivity: totals 0, "Connected components: 0"
    Result:   PASS
 
-T12 | (extra) Windows line endings, extra whitespace, lowercase ID, '#' in name
-   Input:    ./campus testdata/windows_crlf (CRLF + "  |  " around fields);
-             validation file "f004|Lowercase ID Lab|science building|..."
-             and "Room #5 Hall"
-   Expected: CRLF data loads like the sample; f004 stored as F004 with
-             building spelling "Science Building"; '#' inside a name is text
-   Actual:   windows_crlf: 7/0, 6/0, 10/0, 7/0, degrees identical to sample,
-             f004 search found Computer Lab A
-             validation: "F004 | Lowercase ID Lab | Science Building | Computer Lab"
-             "F005 | Room #5 | Room #5 Hall | Classroom"
+T12 | [Final] Empty required fields
+   Input:    ./campus testdata/empty_fields
+             "Library|", "|Gym", "F001||Library|Study Room",
+             "F002|Front Desk||Services", "F003|Weight Room|Gym|",
+             "|No ID|Gym|Recreation", "University|", "|University"
+   Expected: each rejected with "empty required field"; valid lines kept
+   Actual:   Warning: connections.txt line 1: empty required field (field 2)
+             Warning: connections.txt line 2: empty required field (field 1)
+             Warning: facilities.txt line 1: empty required field (field 2)
+             Warning: facilities.txt line 2: empty required field (field 3)
+             Warning: facilities.txt line 3: empty required field (field 4)
+             Warning: facilities.txt line 4: empty required field (field 1)
+             Warning: departments.txt line 1: empty required field (field 2)
+             Warning: departments.txt line 3: empty required field (field 1)
+             connections 1/2, facilities 1/4, departments 2/2;
+             "University|NONE" on line 2 still becomes the root
+   Result:   PASS
+
+T13 | [Final] Self-connection
+   Input:    testdata/validation "Science Building|science building"
+   Expected: rejected
+   Actual:   Warning: connections.txt line 9: self-connection 'Science Building' is not allowed
+   Result:   PASS
+
+T14 | [Final] Duplicate department differing by capitalization; second root
+   Input:    "college of science|University", "Second Root|NONE"
+   Expected: both rejected; tree unchanged
+   Actual:   Warning: departments.txt line 6: duplicate department 'college of science' (already exists as 'College of Science')
+             Warning: departments.txt line 5: department 'Second Root' has parent NONE but a root ('University') already exists
+   Result:   PASS
+
+T15 | [Final] Windows line endings and extra whitespace around fields
+   Input:    ./campus testdata/windows_crlf (sample data with CRLF endings
+             and "  |  " around every field)
+   Expected: loads exactly like the sample data
+   Actual:   7/0, 6/0, 10/0, 7/0; degrees identical to the sample;
+             f004 search -> Found: F004 | Computer Lab A | ...
+   Result:   PASS
+
+T16 | [Final] Lowercase ID in a data file and '#' inside a name
+   Input:    testdata/validation "f004|Lowercase ID Lab|science building|..."
+             and building "Room #5 Hall", facility "F005|Room #5|Room #5 Hall|..."
+   Expected: f004 stored as F004 with building spelling "Science Building";
+             '#' inside a line is ordinary text
+   Actual:   F004 | Lowercase ID Lab | Science Building | Computer Lab
+             F005 | Room #5 | Room #5 Hall | Classroom
    Result:   PASS
 
 ---------------------------------------------------------------------------
 10.2 HASH TABLE AND SEARCH
 ---------------------------------------------------------------------------
-T13 | ID search - found
+T17 | [M1] ID search - found
    Input:    option 2, "F004"
    Expected: Found: Computer Lab A | Science Building | Computer Lab
    Actual:   Found: F004 | Computer Lab A | Science Building | Computer Lab
    Result:   PASS
 
-T14 | ID search - lowercase input
+T18 | [M1] ID search - lowercase input
    Input:    option 2, "f004"
    Expected: same as F004
    Actual:   Found: F004 | Computer Lab A | Science Building | Computer Lab
    Result:   PASS
 
-T15 | ID search - invalid format
+T19 | [M1] ID search - invalid format
    Input:    option 2, "004"
    Expected: invalid format message explaining F + three digits
    Actual:   Invalid format: '004'. An ID is F followed by exactly three digits (e.g. F001).
    Result:   PASS
 
-T16 | ID search - valid but not found
+T20 | [M1] ID search - valid but not found
    Input:    option 2, "F999"
    Expected: not found with normalized ID
    Actual:   Not found: no facility with ID F999.
    Result:   PASS
 
-T17 | Hash collision diagnostic (own test data)
+T21 | [M1] Hash collision diagnostic (own test data)
    Input:    ./campus testdata/collision
              IDs F001, F014, F027 all hash to bucket 11 (capacity 17):
              h = (h*31 + c) mod 17 -> 'F'=2, '0'=8, '0'=7, last digit -> 11
@@ -152,30 +202,65 @@ T17 | Hash collision diagnostic (own test data)
              collisions 2
    Actual:   facilities.txt: 4 accepted, 1 rejected (hash capacity 17, entries 4, collisions 2)
              option 2 "F027" -> Found: F027 | Weight Room | Gym | Recreation
-             (lookup succeeds for the third entry in the same chain)
    Result:   PASS
 
-T18 | Duplicate-key insertion does not change the collision count
+T22 | [M1] Duplicate-key insertion does not change the collision count
    Input:    testdata/collision/facilities.txt line 8 "f014|Impostor Room|Gym|Fake"
-             (bucket 11 is nonempty, but the record is a duplicate)
    Expected: rejected; collisions stay 2; F014 unchanged
    Actual:   Warning: facilities.txt line 8: duplicate facility ID F014 (first record kept)
-             collisions 2 (same as without the duplicate)
-             option 2 "f014" -> Found: F014 | Study Room B | Library | Study Room
+             collisions 2; option 2 "f014" -> Found: F014 | Study Room B | Library | Study Room
    Result:   PASS
 
-T19 | (extra) Invalid IDs in a data file
-   Input:    "F04|Bad ID|...", "G123|Bad ID Letter|..."
-   Expected: rejected with format reason
-   Actual:   Warning: facilities.txt line 6: invalid facility ID 'F04' (must be F followed by exactly three digits)
-             Warning: facilities.txt line 7: invalid facility ID 'G123' (must be F followed by exactly three digits)
+T23 | [Final] Multiple facilities with the same name
+   Input:    option 3, "Room 101"
+   Expected: F005 and F007 in file order, Matches: 2
+   Actual:   Facilities named "Room 101":
+             F005 | Room 101 | Engineering Building | Classroom
+             F007 | Room 101 | Business Building | Classroom
+             Matches: 2
+   Result:   PASS
+
+T24 | [Final] Name search ignoring capitalization and outer whitespace
+   Input:    option 3, "  room 101 "; testdata/category_case option 3 "room a"
+   Expected: same two matches; "Room A" matches F001 and F005
+   Actual:   Matches: 2 (F005, F007); category_case: F001 and F005, Matches: 2
+   Result:   PASS
+
+T25 | [Final] Name search - no exact match, partial matches
+   Input:    option 3, "Room"
+   Expected: 0 exact matches; names containing "room" listed in file order
+   Actual:   No facility is named "Room".
+             Matches: 0
+             Partial matches (name contains "Room"):
+             F001 | Main Reading Room | Library | Library
+             F005 | Room 101 | ...  F007 | Room 101 | ...  F009 | Room 205 | ...
+             Partial matches: 4
+   Result:   PASS
+
+T26 | [Final] Name search - no match at all
+   Input:    option 3, "Pool"
+   Expected: message and count 0
+   Actual:   No facility is named "Pool".  Matches: 0
+   Result:   PASS
+
+T27 | [Final] Category search - match, ignoring capitalization
+   Input:    option 4, "computer lab"; testdata/category_case option 4 "STUDY room"
+   Expected: F004, F006, Matches: 2; F001-F003, Matches: 3
+   Actual:   Facilities in category "Computer Lab": F004, F006 / Matches: 2
+             Facilities in category "Study Room": F001, F002, F003 / Matches: 3
+   Result:   PASS
+
+T28 | [Final] Category search - no match
+   Input:    option 4, "Cafe"
+   Expected: message and count 0
+   Actual:   No facilities found in category "Cafe".  Matches: 0
    Result:   PASS
 
 ---------------------------------------------------------------------------
 10.3 GRAPH AND BFS
 ---------------------------------------------------------------------------
-T20 | View graph and degrees (sample)
-   Input:    options 3 and 4
+T29 | [M1] View graph and degrees (sample)
+   Input:    options 5 and 6
    Expected: insertion-order neighbors; Observatory "(no connections)";
              7 buildings, 6 connections; degrees 2,3,2,1,2,2,0
    Actual:   Library: Student Union, Business Building ... Observatory: (no connections)
@@ -184,93 +269,137 @@ T20 | View graph and degrees (sample)
              Building 1, Business Building 2, Gym 2, Observatory 0
    Result:   PASS
 
-T21 | BFS from a connected building
-   Input:    option 5, "Library"
+T30 | [M1] BFS from a connected building
+   Input:    option 7, "Library"
    Expected: Library 0, Student Union 1, Business Building 1, Science
              Building 2, Gym 2, Engineering Building 3; 6 of 7
    Actual:   exactly the expected order and distances; "Reachable: 6 of 7 buildings"
    Result:   PASS
 
-T22 | BFS from an isolated building (case-insensitive input)
-   Input:    option 5, "observatory"
+T31 | [M1] BFS from an isolated building (case-insensitive input)
+   Input:    option 7, "observatory"
    Expected: only Observatory (distance 0); 1 of 7
    Actual:   Observatory (distance 0) / Reachable: 1 of 7 buildings
    Result:   PASS
 
-T23 | BFS with unknown start
-   Input:    option 5, "Nowhere"
+T32 | [M1] BFS with unknown start
+   Input:    option 7, "Nowhere"
    Expected: error, return to menu
    Actual:   Error: unknown building 'Nowhere'.  (menu shown again)
    Result:   PASS
 
-T24 | Graph with multiple connected components
+T33 | [M1] Graph with multiple connected components
    Input:    ./campus testdata/components  (A-B-C, D-E, F isolated)
-             option 5 "a hall", "D Hall", "f hall"
+             option 7 "a hall", "D Hall", "f hall"
    Expected: 3 of 6, 2 of 6, 1 of 6
-   Actual:   A Hall 0, B Hall 1, C Hall 2 -> Reachable: 3 of 6 buildings
-             D Hall 0, E Hall 1 -> Reachable: 2 of 6 buildings
-             F Hall 0 -> Reachable: 1 of 6 buildings
+   Actual:   Reachable: 3 of 6 / 2 of 6 / 1 of 6 buildings
+   Result:   PASS
+
+T34 | [Final] Shortest path (sample)
+   Input:    option 8, "Library" -> "Engineering Building"
+   Expected: Library, Student Union, Science Building, Engineering Building; 3
+   Actual:   Library / Student Union / Science Building / Engineering Building
+             Number of connections: 3
+   Result:   PASS
+
+T35 | [Final] Shortest path - start equals destination
+   Input:    option 8, "library" -> "LIBRARY"
+   Expected: Library, 0 connections
+   Actual:   Shortest path from Library to Library: Library / Number of connections: 0
+   Result:   PASS
+
+T36 | [Final] Shortest path - unknown start / unknown destination / both
+   Input:    option 8, "Atlantis"->"Gym"; "Library"->"Moon"; "Atlantis"->"Moon"
+   Expected: each unknown building identified, back to menu
+   Actual:   Error: unknown start building 'Atlantis'.
+             Error: unknown destination building 'Moon'.
+             Error: unknown start building 'Atlantis'. + Error: unknown destination building 'Moon'.
+   Result:   PASS
+
+T37 | [Final] Shortest path - no path between known buildings
+   Input:    option 8, "Library" -> "Observatory";
+             testdata/components "A Hall" -> "D Hall"
+   Expected: no-path message
+   Actual:   No path exists from Library to Observatory.
+             No path exists from A Hall to D Hall.
+   Result:   PASS
+
+T38 | [Final] Equally short routes - sample (Library to Gym)
+   Input:    option 8, "Library" -> "Gym"
+   Expected: Library, Student Union, Gym; 2 (Student Union is Library's
+             first neighbor)
+   Actual:   Library / Student Union / Gym / Number of connections: 2
+   Result:   PASS
+
+T39 | [Final] Equally short routes - own test file
+   Input:    ./campus testdata/path_tie
+             connections: Hub|North, Gate|South, Hub|South, North|Gate
+             Hub neighbors: North, South.  Gate neighbors: South, North.
+             option 8 "Hub" -> "Gate", then "gate" -> "hub"
+   Expected: Hub, North, Gate (North is Hub's first neighbor);
+             Gate, South, Hub (South is Gate's first neighbor)
+   Actual:   Hub / North / Gate / Number of connections: 2
+             Gate / South / Hub / Number of connections: 2
    Result:   PASS
 
 ---------------------------------------------------------------------------
-10.4 TREE AND MENU
+10.4 TREE, REPORTS, AND MENU
 ---------------------------------------------------------------------------
-T25 | Empty tree display / search
-   Input:    ./campus testdata/empty_tree, options 8, 9, 7 "University"
+T40 | [M1] Empty tree display / search
+   Input:    ./campus testdata/empty_tree, options 11, 12, 10 "University"
    Expected: clear empty-tree messages, no crash
-   Actual:   No departments are loaded; the department tree is empty. (8 and 9)
-             No departments are loaded. (7)
+   Actual:   No departments are loaded; the department tree is empty. (11, 12)
+             No departments are loaded. (10)
    Result:   PASS
 
-T26 | Add root to empty tree without a parent prompt
-   Input:    option 6, "University"
+T41 | [M1] Add root to empty tree without a parent prompt
+   Input:    option 9, "University"
    Expected: becomes root; no parent prompt
    Actual:   Enter new department name: Added 'University' as the root department.
    Result:   PASS
 
-T27 | Root-only tree: hierarchy, search, preorder
-   Input:    options 8, 7 "university", 9
+T42 | [M1] Root-only tree: hierarchy, search, preorder
+   Input:    options 11, 10 "university", 12
    Expected: "University"; parent None, 0 children, depth 0
    Actual:   University / Name: University, Parent: None, Direct children: 0,
              Depth: 0 / Preorder traversal: University
    Result:   PASS
 
-T28 | Search root (sample)
-   Input:    option 7, "University"
+T43 | [M1] Search root (sample)
+   Input:    option 10, "University"
    Expected: parent None, 2 children, depth 0
    Actual:   Name: University / Parent: None / Direct children: 2 / Depth: 0
    Result:   PASS
 
-T29 | Search non-root with extra whitespace and different case
-   Input:    option 7, "  computer science "
+T44 | [M1] Search non-root with extra whitespace and different case
+   Input:    option 10, "  computer science "
    Expected: Computer Science, parent College of Engineering, 0 children, depth 2
    Actual:   Name: Computer Science / Parent: College of Engineering /
              Direct children: 0 / Depth: 2
    Result:   PASS
 
-T30 | Search missing department
-   Input:    option 7, "Chemistry"
+T45 | [M1] Search missing department
+   Input:    option 10, "Chemistry"
    Expected: not-found message
    Actual:   Department 'Chemistry' was not found.
    Result:   PASS
 
-T31 | Add department with unknown parent
-   Input:    (empty_tree after T26) option 6, "Music", parent "College of Nothing"
+T46 | [M1] Add department with unknown parent
+   Input:    (empty_tree after T41) option 9, "Music", parent "College of Nothing"
    Expected: error naming parent; tree unchanged
    Actual:   Error: unknown parent department 'College of Nothing'. The tree was not changed.
    Result:   PASS
 
-T32 | Add duplicate department (different case)
-   Input:    option 6 "Robotics" under "College of Engineering", then
-             option 6 "robotics"
+T47 | [M1] Add duplicate department (different case)
+   Input:    option 9 "Robotics" under "College of Engineering", then
+             option 9 "robotics"
    Expected: first added; second rejected before parent prompt
    Actual:   Added 'Robotics' under 'College of Engineering'.
              Error: department 'Robotics' already exists.
-             Hierarchy shows Robotics once, as last child of College of Engineering
    Result:   PASS
 
-T33 | Hierarchy display and preorder traversal (sample)
-   Input:    options 8 and 9
+T48 | [M1] Hierarchy display and preorder traversal (sample)
+   Input:    options 11 and 12
    Expected: Section 9 Example 7 indentation; preorder University, College
              of Engineering, Computer Science, Electrical Engineering,
              College of Science, Mathematics, Physics
@@ -284,40 +413,130 @@ T33 | Hierarchy display and preorder traversal (sample)
              Preorder (no indentation) in the expected order
    Result:   PASS
 
-T34 | Invalid menu input: blank, letters, out of range, negative, mixed
-   Input:    "", "abc", "42", "-1", "3x", "99999999999"
+T49 | [Final] Postorder traversal (sample)
+   Input:    option 13
+   Expected: Computer Science, Electrical Engineering, College of
+             Engineering, Mathematics, Physics, College of Science, University
+   Actual:   exactly the expected order
+   Result:   PASS
+
+T50 | [Final] Level-order traversal (sample)
+   Input:    option 14
+   Expected: University, College of Engineering, College of Science,
+             Computer Science, Electrical Engineering, Mathematics, Physics
+   Actual:   exactly the expected order
+   Result:   PASS
+
+T51 | [Final] Traversals on a root-only tree
+   Input:    ./campus testdata/collision, options 12, 13, 14
+   Expected: each prints only University
+   Actual:   University (all three)
+   Result:   PASS
+
+T52 | [Final] Department statistics - sample tree
+   Input:    option 15
+   Expected: total 7, leaves 4, height 2 (max children 2)
+   Actual:   Total departments: 7 / Leaf departments: 4 / Tree height: 2 /
+             Maximum direct children: 2
+   Result:   PASS
+
+T53 | [Final] Department statistics - root-only tree
+   Input:    ./campus testdata/collision, option 15
+   Expected: total 1, leaves 1, height 0
+   Actual:   Total departments: 1 / Leaf departments: 1 / Tree height: 0 /
+             Maximum direct children: 0
+   Result:   PASS
+
+T54 | [Final] Department statistics - empty tree
+   Input:    ./campus testdata/empty_files, option 15
+   Expected: clear message, total 0, leaves 0, height N/A
+   Actual:   No departments are loaded. / Total departments: 0 /
+             Leaf departments: 0 / Tree height: N/A / Maximum direct children: 0
+   Result:   PASS
+
+T55 | [Final] Category report (sample)
+   Input:    option 16
+   Expected: Section 9 Example 8 counts and percentages, Total 10 100.0%
+   Actual:   Library 2 20.0%, Tutoring Center 1 10.0%, Student Services
+             Office 1 10.0%, Computer Lab 2 20.0%, Classroom 3 30.0%,
+             Recreation 1 10.0%, Total 10 100.0%
+   Result:   PASS
+
+T56 | [Final] Category report with capitalization differences
+   Input:    ./campus testdata/category_case, option 16
+             (categories "Study Room", "study room", "STUDY ROOM", ...)
+   Expected: grouped as one category spelled "Study Room" (first accepted)
+   Actual:   Study Room 3 60.0% / Computer Lab 1 20.0% / Group Space 1 20.0% /
+             Total 5 100.0%
+   Result:   PASS
+
+T57 | [Final] Category report with no facilities
+   Input:    ./campus testdata/empty_files, option 16
+   Expected: says none are available, total 0, no division by zero
+   Actual:   No facilities are available. / Total: 0
+   Result:   PASS
+
+T58 | [Final] Connectivity report with an isolated building (sample)
+   Input:    option 17
+   Expected: 7 buildings, 6 connections, highest degree (3) Student Union,
+             isolated Observatory, 2 components
+   Actual:   Total buildings: 7 / Total connections: 6 /
+             Highest degree (3): Student Union / Isolated buildings: Observatory /
+             Connected components: 2
+   Result:   PASS
+
+T59 | [Final] Connectivity report with a tie for highest degree
+   Input:    ./campus testdata/path_tie, option 17
+   Expected: all four connected buildings tied at degree 2; Shed isolated;
+             2 components
+   Actual:   Highest degree (2): Hub, North, South, Gate /
+             Isolated buildings: Shed / Connected components: 2
+   Result:   PASS
+
+T60 | [Final] Connectivity report - no isolated buildings; 3 components
+   Input:    testdata/collision option 17; testdata/components option 17
+   Expected: "Isolated buildings: None" and 1 component; components test
+             shows 3 components with F Hall isolated
+   Actual:   Highest degree (1): Library, Gym / Isolated buildings: None /
+             Connected components: 1
+             Highest degree (2): B Hall / Isolated buildings: F Hall /
+             Connected components: 3
+   Result:   PASS
+
+T61 | [M1] Invalid menu input: blank, letters, out of range, negative, mixed
+   Input:    "", "abc", "42", "-1", "3x", "18", "99999999999"
    Expected: error and menu again for each; no crash or infinite loop
-   Actual:   Error: invalid choice ''. Please enter a number from 0 to 9.
+   Actual:   Error: invalid choice 'abc'. Please enter a number from 0 to 17.
              (same message for each input; menu shown again)
    Result:   PASS
 
-T35 | Numeric choice with surrounding spaces
-   Input:    "  4  "
-   Expected: accepted as option 4
+T62 | [M1] Numeric choice with surrounding spaces
+   Input:    "  6  "
+   Expected: accepted as option 6
    Actual:   counts and degrees displayed
    Result:   PASS
 
-T36 | Names containing spaces / internal spaces matter
-   Input:    option 5 "   student union   ", then "Student  Union" (two spaces)
+T63 | [M1] Names containing spaces / internal spaces matter
+   Input:    option 7 "   student union   ", then "Student  Union" (two spaces)
    Expected: first found (trimmed, case-insensitive); second unknown
    Actual:   Reachable buildings from Student Union: ... 6 of 7
              Error: unknown building 'Student  Union'.
    Result:   PASS
 
-T37 | Blank names
-   Input:    option 5 "", option 7 "", option 6 "", option 2 ""
+T64 | [M1] Blank names and blank ID
+   Input:    blank at options 7, 10, 9, 3, 4, 8 (start), 8 (destination), 2
    Expected: error and return to menu
-   Actual:   Error: name cannot be blank. (5, 7, 6)
-             Invalid format: ''. An ID is F followed by exactly three digits (2)
+   Actual:   Error: name cannot be blank. (every name prompt)
+             Error: facility ID cannot be blank. (option 2)
    Result:   PASS
 
-T38 | Repeated operations after errors
-   Input:    after T34-T37 in the same run: option 2 "F001"
+T65 | [M1] Repeated operations after errors
+   Input:    after T61-T64 in the same run: option 2 "F001"
    Expected: works normally
    Actual:   Found: F001 | Main Reading Room | Library | Library
    Result:   PASS
 
-T39 | End of input without choosing 0
+T66 | End of input without choosing 0
    Input:    piped input that ends with no "0"
    Expected: clean exit, no infinite loop
    Actual:   End of input. Exiting.

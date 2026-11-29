@@ -1,5 +1,5 @@
-Design Document - Smart Campus Navigation (Milestone 1)
-=======================================================
+Design Document - Smart Campus Navigation (Final)
+=================================================
 
 1. MAIN CLASSES AND MODULES
 ---------------------------
@@ -22,12 +22,16 @@ Facility                 One record: ID (uppercase), name, building (spelling
                          normalizeId (trim + uppercase) and isValidId
                          ("F" + exactly three digits).
 HashTable                Custom hash table keyed by facility ID.
-FacilityDatabase         vector<Facility> in file order (for display) plus a
-                         HashTable (for ID lookup). Loads facilities.txt.
+FacilityDatabase         vector<Facility> in file order (for display, name
+                         and category search, and the category report) plus
+                         a HashTable (for ID lookup). Loads facilities.txt.
 CampusGraph              Adjacency-list graph, loads buildings.txt and
-                         connections.txt, display, degrees, BFS.
-DepartmentNode /         General tree for departments.
-DepartmentTree
+                         connections.txt; display, degrees, BFS reachability,
+                         BFS shortest path, connected components, and the
+                         connectivity report.
+DepartmentNode /         General tree for departments: add, search,
+DepartmentTree           hierarchy, preorder/postorder/level-order, and
+                         statistics.
 main.cpp                 Chooses the data directory, loads the four files in
                          order, prints summaries, and runs the menu. All input
                          is read with getline, so letters or blank lines at
@@ -90,18 +94,34 @@ Why: campus graphs are sparse, so a list uses O(V + E) memory compared with
 O(V^2) for a matrix. It keeps neighbor insertion order (needed for BFS order),
 grows dynamically, and BFS visits each edge directly. Building lookup by name
 is a case-insensitive linear scan (only the facility ID needs a hash table).
-The same graph object is used for display, degrees, and BFS, and will be
-reused for shortest path and the connectivity report in the Final.
+The same graph object is used for display, degrees, BFS reachability,
+shortest path, and the connectivity report.
 
-6. BFS
-------
+6. BFS REACHABILITY
+-------------------
 Uses std::queue<int>, vector<bool> visited, and vector<int> distance. The
 start is marked visited, given distance 0, and enqueued. Each dequeued
 building is recorded in visit order; each unvisited neighbor (in insertion
 order) is marked visited WHEN ENQUEUED, given distance + 1, and enqueued.
 Reachable count = number of recorded buildings (includes the start).
 
-7. DEPARTMENT TREE
+7. BFS SHORTEST PATH
+--------------------
+CampusGraph::shortestPath runs the same BFS (queue, visited marked when a
+building is enqueued) but also stores parent[next] = current the first time
+each building is reached. BFS reaches buildings in order of distance, so the
+first time the destination is reached is along a path with the fewest
+connections; the search stops once the destination is visited. The path is
+rebuilt by following parent links from the destination back to the start,
+then reversing. Number of connections = path length - 1.
+  - Start equals destination: the path is just that building, 0 connections.
+  - Unknown start and/or destination: each unknown name is reported.
+  - Destination never visited: "No path exists".
+  - Ties: a building's parent is fixed the first time it is reached, and
+    neighbors are visited in insertion order, so the earliest neighbor wins
+    (Library -> Gym goes through Student Union, Library's first neighbor).
+
+8. DEPARTMENT TREE
 ------------------
 DepartmentNode { name, parent pointer, vector<DepartmentNode*> children }.
 Any number of children are allowed, kept in insertion order. Loading rules:
@@ -109,5 +129,44 @@ the first valid record must have parent NONE (it becomes the root); later
 records must name a parent already in the tree; names are unique ignoring
 case; a second NONE parent is rejected. Search is a recursive preorder search
 ignoring case; depth is the number of parent links up to the root. The
-hierarchy display is preorder with 4 spaces per depth. The destructor deletes
-all nodes in postorder; copying is disabled to prevent double deletes.
+destructor deletes all nodes in postorder; copying is disabled to prevent
+double deletes.
+
+Traversals (siblings always visited in insertion order):
+  - Preorder (recursive): node, then each child subtree. Used for the
+    hierarchy display (4 spaces per depth) and the preorder sequence.
+  - Postorder (recursive): each child subtree, then the node.
+  - Level-order: std::queue of node pointers. Start with the root; take the
+    front node, record it, push its children to the back.
+
+Statistics:
+  - Total departments: node count kept as departments are added.
+  - Leaf departments: nodes with no children (root-only tree = 1 leaf).
+  - Height: recursive; an empty subtree is -1 and a node is 1 + its tallest
+    child, so a root-only tree has height 0. Empty tree prints N/A.
+  - Maximum direct children: largest children.size() of any node.
+
+9. REPORTS
+----------
+Facility category report: one pass over the facilities in file order. Two
+parallel vectors hold each distinct category (first accepted spelling) and
+its count; a category is matched to an existing one ignoring case.
+Percentage = 100.0 * count / total, printed with fixed and setprecision(1).
+If there are no facilities the report says so and prints a total of 0
+before any division happens, so it never divides by zero.
+
+Graph connectivity report: uses the same adjacency list as every other graph
+feature. It prints total buildings and connections, finds the maximum degree
+and lists every building with that degree (all ties), lists every building
+with degree 0 (or None), and counts connected components: loop over the
+buildings, and each one not yet visited starts a new component and a BFS
+that marks everything it reaches. With no buildings it prints zero totals.
+
+10. SEARCHES
+------------
+Name search: simple scan in file order. Exact matches (whole name, ignoring
+case and outer whitespace) are printed first with "Matches: N". Facilities
+whose name contains the text but is not an exact match are then listed as
+partial matches with their own count. Category search: scan in file order,
+whole category ignoring case, with a count. No matches prints a message and
+a count of 0.

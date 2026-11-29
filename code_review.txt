@@ -1,0 +1,44 @@
+CODE REVIEW NOTES
+=================
+Reviewer: Anish Sandaka
+This was an individual project, so this is a self-review. Each module was
+re-read against the project specification (Sections 4-7 and the error
+handling table) and the rubric before submission. Findings and fixes:
+
+1. FileLoader / all load functions  (reviewed after Milestone 1)
+   Finding: Each module passed its validation code to the shared loader as
+            a lambda stored in std::function. It worked, but it was harder
+            to read and explain than it needed to be.
+   Fix:     Replaced with plain helpers (openFile, readRecord, checkFields,
+            countRecord) and a getline loop in each load function, with the
+            per-record checks in a private function (addFacilityRecord,
+            addConnectionRecord, addDepartmentRecord).
+   Check:   Output compared before and after on data/ and all testdata/
+            directories: identical.
+
+2. FacilityDatabase::searchById  (reviewed for the Final)
+   Finding: A blank ID printed "Invalid format: ''", which is confusing; the
+            error table asks for a clear error on blank input.
+   Fix:     A blank ID now prints "Error: facility ID cannot be blank."
+
+3. testdata/path_tie  (reviewed for the Final)
+   Finding: The comment said Hub -> Gate goes through North, but Hub|South
+            was listed first, so South was Hub's first neighbor and the
+            test did not show what it claimed.
+   Fix:     Reordered connections (Hub|North, Gate|South, Hub|South,
+            North|Gate). Hub -> Gate now goes through North and Gate -> Hub
+            through South (test T39).
+
+4. CampusGraph::shortestPath / bfs  (checked, no change needed)
+   Confirmed visited is set when a building is enqueued (not dequeued),
+   neighbors are never sorted, and the parent of a building is fixed the
+   first time it is reached, so neighbor insertion order breaks ties.
+
+5. DepartmentTree destructor  (checked, no change needed)
+   Confirmed every node is deleted (postorder) and copying is disabled.
+   AddressSanitizer and macOS leaks runs reported no errors or leaks.
+
+6. Reports  (checked, no change needed)
+   Category report returns before dividing when there are no facilities.
+   Connectivity report lists every building tied for highest degree and
+   prints "None" when there are no isolated buildings.

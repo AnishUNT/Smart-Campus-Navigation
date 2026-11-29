@@ -16,19 +16,39 @@ Facilities and custom hash table
     include/HashTable.h, src/HashTable.cpp
     include/FacilityDatabase.h, src/FacilityDatabase.cpp
     testdata/collision (hash collision and duplicate-key test)
+    testdata/category_case (category report / search capitalization)
+    Final: name search, category search, facility category report
 
 Campus graph and BFS
     include/CampusGraph.h, src/CampusGraph.cpp
-    testdata/components, testdata/windows_crlf
+    testdata/components, testdata/windows_crlf, testdata/path_tie
+    Final: BFS shortest path, connected components, connectivity report
 
 Department tree
     include/DepartmentTree.h, src/DepartmentTree.cpp
     testdata/empty_tree
+    Final: postorder and level-order traversals, department statistics
 
 Shared infrastructure
     include/StringUtils.h, src/StringUtils.cpp  (trim/case/split helpers)
     include/FileLoader.h, src/FileLoader.cpp    (shared file loading)
     src/main.cpp                                (menu and input handling)
     Makefile, .gitignore
-    testdata/validation, testdata/missing_files
-    README.txt, design_document.txt, test_results.txt
+    testdata/validation, testdata/missing_files, testdata/empty_files,
+    testdata/empty_fields
+    README.txt, design_document.txt, test_results.txt, code_review.txt
+
+Individual reflection - Anish Sandaka
+-------------------------------------
+I built every module myself: the facility records and separate-chaining
+hash table, the adjacency-list campus graph with BFS reachability and
+shortest path, the department general tree with its three traversals and
+statistics, and the two reports. Since I worked alone, I reviewed my own
+modules against the spec's error-handling table and rubric before each
+submission (see code_review.txt). One bug I found was in my own test data:
+the comment in testdata/path_tie/connections.txt said Hub -> Gate would go
+through North, but the connection order actually made South Hub's first
+neighbor, so the tie-breaking test was not testing what it claimed. I
+reordered the connections so Hub -> Gate goes through North and Gate -> Hub
+goes through South, which shows the tie is decided by each start building's
+neighbor order.
