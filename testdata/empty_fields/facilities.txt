@@ -1,0 +1,5 @@
+F001||Library|Study Room
+F002|Front Desk||Services
+F003|Weight Room|Gym|
+|No ID|Gym|Recreation
+F004|Main Desk|Library|Services

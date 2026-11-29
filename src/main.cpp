@@ -1,7 +1,7 @@
 // main.cpp
 // Purpose: Program entry point. Loads the four data files in the required
 //          order (from data/ or a directory given on the command line), then
-//          runs the Milestone 1 menu. Data-structure work lives in the
+//          runs the Final menu. Data-structure work lives in the
 //          CampusGraph, FacilityDatabase, and DepartmentTree modules.
 // Author:  Anish Sandaka
 
@@ -58,23 +58,31 @@ static int parseMenuNumber(const std::string& text) {
     return value;
 }
 
-// Prints the Milestone 1 menu (numbering from Section 6.9).
+// Prints the Final menu (numbering from Section 6.9).
 static void printMenu() {
     std::cout << std::endl
-              << "===== Smart Campus Navigation (Milestone 1) =====" << std::endl
+              << "===== Smart Campus Navigation =====" << std::endl
               << "1. View all facilities" << std::endl
               << "2. Search facility by ID" << std::endl
-              << "3. View campus graph" << std::endl
-              << "4. Display graph counts and degrees" << std::endl
-              << "5. Find reachable buildings (BFS)" << std::endl
-              << "6. Add department" << std::endl
-              << "7. Search department" << std::endl
-              << "8. Display department hierarchy" << std::endl
-              << "9. Run preorder traversal" << std::endl
+              << "3. Search facility by name" << std::endl
+              << "4. Search facility by category" << std::endl
+              << "5. View campus graph" << std::endl
+              << "6. Display graph counts and degrees" << std::endl
+              << "7. Find reachable buildings (BFS)" << std::endl
+              << "8. Find shortest path (BFS)" << std::endl
+              << "9. Add department" << std::endl
+              << "10. Search department" << std::endl
+              << "11. Display department hierarchy" << std::endl
+              << "12. Preorder traversal" << std::endl
+              << "13. Postorder traversal" << std::endl
+              << "14. Level-order traversal" << std::endl
+              << "15. Department statistics" << std::endl
+              << "16. Facility category report" << std::endl
+              << "17. Graph connectivity report" << std::endl
               << "0. Exit" << std::endl;
 }
 
-// Menu option 6: root without a parent prompt if the tree is empty;
+// Menu option 9: root without a parent prompt if the tree is empty;
 // otherwise an existing parent is required.
 static void addDepartment(DepartmentTree& tree) {
     std::string name;
@@ -157,29 +165,62 @@ int main(int argc, char* argv[]) {
                 }
                 break;
             case 3:
-                graph.display();
+                if (readName("Enter facility name: ", name)) {
+                    facilities.searchByName(name);
+                }
                 break;
             case 4:
-                graph.displayCountsAndDegrees();
+                if (readName("Enter category: ", name)) {
+                    facilities.searchByCategory(name);
+                }
                 break;
             case 5:
+                graph.display();
+                break;
+            case 6:
+                graph.displayCountsAndDegrees();
+                break;
+            case 7:
                 if (readName("Enter starting building: ", name)) {
                     graph.displayReachable(name);
                 }
                 break;
-            case 6:
+            case 8: {
+                std::string destination;
+                if (readName("Enter starting building: ", name) &&
+                    readName("Enter destination building: ", destination)) {
+                    graph.displayShortestPath(name, destination);
+                }
+                break;
+            }
+            case 9:
                 addDepartment(departments);
                 break;
-            case 7:
+            case 10:
                 if (readName("Enter department name: ", name)) {
                     departments.displaySearch(name);
                 }
                 break;
-            case 8:
+            case 11:
                 departments.displayHierarchy();
                 break;
-            case 9:
+            case 12:
                 departments.displayPreorder();
+                break;
+            case 13:
+                departments.displayPostorder();
+                break;
+            case 14:
+                departments.displayLevelOrder();
+                break;
+            case 15:
+                departments.displayStatistics();
+                break;
+            case 16:
+                facilities.displayCategoryReport();
+                break;
+            case 17:
+                graph.displayConnectivityReport();
                 break;
             case 0:
                 std::cout << "Goodbye." << std::endl;
@@ -187,7 +228,7 @@ int main(int argc, char* argv[]) {
                 break;
             default:
                 std::cout << "Error: invalid choice '" << StringUtils::trim(input)
-                          << "'. Please enter a number from 0 to 9." << std::endl;
+                          << "'. Please enter a number from 0 to 17." << std::endl;
                 break;
         }
     }

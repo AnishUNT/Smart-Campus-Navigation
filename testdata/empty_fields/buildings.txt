@@ -1,0 +1,3 @@
+# Empty required fields test
+Library
+Gym
