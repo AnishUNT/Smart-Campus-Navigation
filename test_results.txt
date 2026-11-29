@@ -13,7 +13,14 @@ Memory: - AddressSanitizer/UBSan build (-fsanitize=address,undefined): every
           testdata/validation, missing directory after adding departments
           and running every traversal/report: "0 leaks for 0 total leaked
           bytes" in every run.
-        - Valgrind on CELL: PENDING
+        - Valgrind on CELL (Valgrind-3.18.1, cell01-cse.eng.unt.edu):
+          valgrind --leak-check=full ./campus with piped input that added
+          a department, ran postorder, level-order, statistics, shortest
+          path, both reports, then exited. Result: "in use at exit:
+          0 bytes in 0 blocks", 383 allocs / 383 frees, "All heap blocks
+          were freed -- no leaks are possible", "ERROR SUMMARY: 0 errors
+          from 0 contexts". (Added department showed correctly: 8 total,
+          5 leaves, height 2, max children 3.)
 
 CELL:   Milestone 1 version: built with make and run on
         cell01-cse.eng.unt.edu. Sample data loaded 7/6/10/7 accepted, F004
